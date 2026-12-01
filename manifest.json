@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "com.hua.luckin-coffee",
+  "name": "瑞幸咖啡点单",
+  "version": "0.1.1",
+  "kind": "capability",
+  "minApp": "0.1.33",
+  "author": "hua747653-collab",
+  "description": "通过瑞幸官方 MCP 点咖啡：查附近门店、选规格、算价、下单、打开微信支付、查取餐码。",
+  "permissions": [],
+  "skills": [
+    {
+      "name": "luckin-coffee",
+      "path": "skills/luckin-coffee",
+      "display": "瑞幸咖啡点单"
+    }
+  ]
+}
