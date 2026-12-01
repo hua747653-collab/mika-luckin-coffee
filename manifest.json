@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.hua.luckin-coffee",
   "name": "瑞幸咖啡点单",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "kind": "capability",
   "minApp": "0.1.33",
   "author": "hua747653-collab",

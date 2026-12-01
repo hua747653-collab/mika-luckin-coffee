@@ -154,7 +154,7 @@ python3 /workspace/luckin.py tools
 ## 步骤
 
 1. **定位**：调 `phone_data_read`，`kind=location`，拿 `lat` / `lon`。读不到就问用户「你在哪个商场/哪条路附近」，再 `python3 /workspace/luckin.py geo "地址"`。都没有就用 `ip` 命令的城市级坐标，并告诉用户不精确。
-2. **选门店**：先看 `/workspace/luckin_profile.json` 里有没有 `store`。有就直接用，不再找；用户说「换一家」「不在老地方」时再找。没有就 `python3 /workspace/luckin.py shops LAT LON`，**直接取距离最近的一家**（`distance` 最小的），在确认时把名字和距离告诉用户；用户不满意再列 3–5 家让他挑。`deptName` 过滤经常搜不到，优先只用坐标。
+2. **选门店**：先看 `/workspace/luckin_profile.json` 里有没有 `store`。有就直接用，不再找；用户说「换一家」「不在老地方」时再找。没有就 `python3 /workspace/luckin.py shops LAT LON`，**直接取距离最近的一家**（`distance` 最小，单位公里），在确认时把名字和距离告诉用户；用户不满意再列 3–5 家让他挑。先看 `workStatus` 和 `workTimeEnd`：打烊中的店不要选，最近的关了就选还在营业的；全部打烊就如实告诉用户并给开门时间。`deptName` 过滤经常搜不到，优先只用坐标。
 3. **记门店**：下单成功后把 `deptId`、门店名、门店经纬度写进 `luckin_profile.json` 的 `store`；下次一句话就能用。用户换店时覆盖它。
 4. **搜商品**：用户点名了饮品就 `python3 /workspace/luckin.py search DEPTID 关键词`；没点名且 `luckin_profile.json` 里有 `drink`（含 `productId`、`skuCode`、`text`）就直接用那杯，不为默认口味再问一遍。
 5. **定规格**：用户提了杯型/冰热/糖度/奶基，先 `detail PRODUCTID DEPTID` 看属性树，再用 `raw switchProduct '{"productId":...,"attributeId":...,"subAttr":{"attributeId":...},"operation":3}'` 逐项切，**每次都用上一步返回的新 skuCode**；最后的 `skuCode` 才是下单用的。
@@ -177,6 +177,7 @@ python3 /workspace/luckin.py tools
 
 ## 容易出错的地方
 
+- 接口外层是 `{"code":0,"msg":"success","data":...}`，真正的内容在 `data` 里；`shops` 每条有 `workStatus`、`distance`（公里）。
 - `queryShopList` 和 `createOrder` 都强制要经纬度；`createOrder` 用**门店**坐标。
 - `switchProduct` 要 `operation: 3`，参数是 `attributeId` + `subAttr.attributeId`；每切一次 skuCode 都会变。
 - 优惠券每单重新 preview 取，不能复用上一单的。
